@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="script.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+    }
+
+    .main-title {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    .bmi-container {
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .input-card{
+      background: white;
+      padding: 25px;
+      flex: 1;
+      overflow: auto;
+    }
+    .result-card {
+      background: rgb(216, 247, 255);
+      padding: 25px;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .card-title {
+      color: #2c3e50;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .form-control, .form-select {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .input-row .form-control, 
+    .input-row .form-select {
+      flex: 1;
+    }
+
+    .unit-buttons {
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .unit-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: 1px solid #ddd;
+      background: #f8f9fa;
+      color: #666;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .unit-btn:first-child {
+      border-radius: 6px 0 0 6px;
+    }
+
+    .unit-btn:last-child {
+      border-radius: 0 6px 6px 0;
+      border-left: none;
+    }
+
+    .unit-btn.active {
+      background: #3498db;
+      color: white;
+      border-color: #3498db;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+
+    .btn-secondary {
+      background: #95a5a6;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #7f8c8d;
+    }
+
+    /* Gauge */
+    .gauge-section {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .gauge {
+      width: 250px;
+      height: 125px;
+      background: conic-gradient(
+        from -122deg,
+        #3498db 0deg 105deg,
+        #2ecc71 105deg 168deg,
+        #f39c12 168deg 204deg,
+        #e74c3c 204deg 220deg
+      );
+      border-radius: 125px 125px 0 0;
+      position: relative;
+      margin: 0 auto 15px;
+    }
+
+    .gauge::before {
+      content: "";
+      position: absolute;
+      width: 200px;
+      height: 100px;
+      background: white;
+      border-radius: 100px 100px 0 0;
+      bottom: 0;
+      left: 25px;
+    }
+
+    .needle {
+      width: 3px;
+      height: 110px;
+      background: #2c3e50;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(-90deg);
+      transition: transform 0.5s ease;
+      border-radius: 2px;
+      z-index: 10;
+    }
+
+    .center-dot {
+      width: 16px;
+      height: 16px;
+      background: #2c3e50;
+      border-radius: 50%;
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 11;
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #666;
+      margin: 0 15px;
+    }
+
+    .result-display {
+      text-align: center;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .bmi-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .bmi-category {
+      padding: 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .underweight { 
+      background: #e3f2fd; 
+      color: #1976d2; 
+      border: 2px solid #3498db;
+    }
+
+    .normal { 
+      background: #e8f5e8; 
+      color: #2e7d32; 
+      border: 2px solid #2ecc71;
+    }
+
+    .overweight { 
+      background: #fff8e1; 
+      color: #f57f17; 
+      border: 2px solid #f39c12;
+    }
+
+    .obese { 
+      background: #ffebee; 
+      color: #c62828; 
+      border: 2px solid #e74c3c;
+    }
+
+    .info-box {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      border-left: 4px solid #3498db;
+    }
+
+    .info-title {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .info-list {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+      margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .bmi-container {
+        flex-direction: column;
+      }
+      
+      .input-row {
+        flex-direction: column;
+      }
+
+      .gauge {
+        width: 200px;
+        height: 100px;
+      }
+
+      .gauge::before {
+        width: 160px;
+        height: 80px;
+        left: 20px;
+      }
+
+      .needle {
+        height: 90px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="main-title">BMI Calculator</h1>
+    
+    <div class="bmi-container">
+      <!-- Input Section -->
+      <div class="input-card">
+        <h3 class="card-title">
+          <i class="bi bi-person"></i> Enter Your Details
+        </h3>
+        
+        <form id="bmiForm" onsubmit="calculateBMI(); return false;">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="fullName" class="form-control" placeholder="Enter your name" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Weight</label>
+            <input type="number" id="weight" class="form-control" step="0.1" min="1" placeholder="Enter weight" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Height</label>
+            <div class="unit-buttons">
+              <button type="button" class="unit-btn active" id="metric-btn" onclick="toggleUnit('metric')">
+                Metric (m)
+              </button>
+              <button type="button" class="unit-btn" id="imperial-btn" onclick="toggleUnit('imperial')">
+                Imperial (ft/in)
+              </button>
+            </div>
+            <div id="height-input">
+              <input type="number" id="height" class="form-control" step="0.01" min="0.3" placeholder="Height in meters" required>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div>
+              <label class="form-label">Gender</label>
+              <select id="gender" class="form-select" required>
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Age</label>
+              <input type="number" id="age" class="form-control" min="1" max="150" placeholder="Age" required>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Calculate BMI</button>
+            <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Result Section -->
+      <div class="result-card">
+        <h3 class="card-title">
+          <i class="bi bi-graph-up"></i> Your BMI Result
+        </h3>
+
+        <div class="gauge-section">
+          <div class="gauge">
+            <div class="needle" id="needle"></div>
+            <div class="center-dot"></div>
+          </div>
+          <div class="gauge-labels">
+            <span>Under</span>
+            <span>Normal</span>
+            <span>Over</span>
+            <span>Obese</span>
+          </div>
+        </div>
+
+        <div id="result" class="result-display">
+          <div class="bmi-value" id="bmi-value"></div>
+          <div class="bmi-category" id="bmi-category"></div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-title">BMI Categories</div>
+          <div class="info-list">
+            Underweight: Less than 18.5<br>
+            Normal Weight: 18.5 - 24.9<br>
+            Overweight: 25.0 - 29.9<br>
+            Obese: 30.0 and above
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
